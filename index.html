@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 新年期许 - 致我的朋友们</title>
+    <style>
+        /* --- 全局样式 --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #020202;
+            overflow-x: hidden;
+            font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* --- 烟花画布 --- */
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1; /* 在背景层 */
+            pointer-events: none; /* 让鼠标事件穿透画布 */
+        }
+
+        /* --- 主容器 --- */
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        /* --- 标题特效 --- */
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            color: #fff;
+            text-shadow: 0 0 10px #ff00de, 0 0 20px #ff00de, 0 0 40px #ff00de, 0 0 80px #ff00de;
+            animation: glow 1.5s ease-in-out infinite alternate;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: #ccc;
+            letter-spacing: 2px;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #fff, 0 0 20px #fff, 0 0 30px #e60073, 0 0 40px #e60073; }
+            to { text-shadow: 0 0 20px #fff, 0 0 30px #ff4da6, 0 0 40px #ff4da6, 0 0 50px #ff4da6; }
+        }
+
+        /* --- 毛玻璃表单 --- */
+        .form-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 40px 30px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            transition: transform 0.3s;
+        }
+
+        .form-box:hover {
+            transform: translateY(-5px);
+        }
+
+        /* --- 输入框样式 --- */
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #ddd;
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            border-color: #ff00de;
+            box-shadow: 0 0 8px rgba(255, 0, 222, 0.5);
+        }
+
+        /* --- 文件上传美化 --- */
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .custom-file-upload {
+            border: 2px dashed rgba(255, 255, 255, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            border-radius: 8px;
+            color: #ccc;
+            transition: 0.3s;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .custom-file-upload:hover {
+            border-color: #ff00de;
+            color: white;
+        }
+
+        /* --- 提交按钮 --- */
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(45deg, #ff00de, #00dbde);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 0, 222, 0.4);
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(0, 219, 222, 0.6);
+        }
+
+        button:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* --- 成功/加载状态 --- */
+        #status-message {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            height: 20px;
+        }
+        .success { color: #00ff88; }
+        .error { color: #ff4444; }
+
+        /* --- 移动端适配 --- */
+        @media (max-width: 600px) {
+            h1 { font-size: 2.5rem; }
+            .container { width: 95%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 烟花画布 -->
+    <canvas id="canvas"></canvas>
+
+    <div class="container">
+        <h1>2026 加油</h1>
+        <p class="subtitle">✨ 辞旧迎新 · 未来可期 ✨</p>
+
+        <div class="form-box" id="form-container">
+            <!-- 
+                重要提示：
+                请将下面的 action="https://formsubmit.co/你的邮箱地址" 
+                中的“你的邮箱地址”替换为你真正使用的邮箱（例如 myname@gmail.com）。
+                提交后，你需要去邮箱里点击一次“Activate”激活才能收到后续邮件。
+            -->
+            <form id="wishForm" action="https://formsubmit.co/3801848684@qq.com" method="POST" enctype="multipart/form-data">
+                
+                <!-- 隐藏配置：禁止验证码，设置跳转，设置主题 -->
+                <input type="hidden" name="_captcha" value="false">
+                <input type="hidden" name="_subject" value="收到新的2026新年祝福！">
+                <input type="hidden" name="_template" value="table">
+                
+                <div class="input-group">
+                    <label for="name">你是谁呀？</label>
+                    <input type="text" id="name" name="friend_name" placeholder="留下你的大名/昵称" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="message">对2026年的祝福与期许</label>
+                    <textarea id="message" name="message" rows="4" placeholder="写给未来的自己，或者写给我们的2026..." required></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>2025年最喜欢的一张照片</label>
+                    <label class="file-upload">
+                        <input type="file" name="attachment" accept="image/*" id="fileInput" required>
+                        <div class="custom-file-upload" id="fileName">
+                            <span>📷 点击上传照片 (代表你的2025)</span>
+                        </div>
+                    </label>
+                </div>
+
+                <button type="submit" id="submitBtn">✨ 发送祝福 ✨</button>
+                <div id="status-message"></div>
+            </form>
+        </div>
+
+        <!-- 提交成功后的展示区域（初始隐藏） -->
+        <div class="form-box" id="success-box" style="display: none; text-align: center;">
+            <h2 style="color: #00ff88; margin-bottom: 20px; text-shadow: 0 0 10px rgba(0,255,136,0.5);">发送成功！</h2>
+            <p style="line-height: 1.6;">你的祝福和照片我已经收到啦。<br>所有的内容都将封存，只有我能看到。<br>2026，我们一起加油！🎇</p>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. 文件上传文件名显示逻辑 ---
+        const fileInput = document.getElementById('fileInput');
+        const fileNameDisplay = document.getElementById('fileName');
+
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files.length > 0) {
+                fileNameDisplay.innerHTML = `✅ 已选择: ${this.files[0].name}`;
+                fileNameDisplay.style.borderColor = "#00ff88";
+                fileNameDisplay.style.color = "#00ff88";
+            }
+        });
+
+        // --- 2. 表单提交逻辑 (使用 Fetch API 避免页面跳转) ---
+        const form = document.getElementById('wishForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const statusMsg = document.getElementById('status-message');
+        const formContainer = document.getElementById('form-container');
+        const successBox = document.getElementById('success-box');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); // 阻止默认跳转
+            
+            // 检查是否修改了邮箱
+            if(form.action.includes("YOUR_EMAIL_HERE")) {
+                alert("请在HTML代码中将 'YOUR_EMAIL_HERE' 替换为你自己的邮箱地址！");
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = "正在上传中... 🚀";
+            statusMsg.textContent = "";
+
+            const formData = new FormData(form);
+
+            fetch(form.action, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (response.ok) {
+                    // 成功
+                    formContainer.style.display = 'none';
+                    successBox.style.display = 'block';
+                    triggerBigFireworks(); // 触发大型烟花庆祝
+                } else {
+                    statusMsg.textContent = "提交出错了，请稍后再试。";
+                    statusMsg.className = "error";
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = "✨ 发送祝福 ✨";
+                }
+            })
+            .catch(error => {
+                statusMsg.textContent = "网络错误，请检查连接。";
+                statusMsg.className = "error";
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = "✨ 发送祝福 ✨";
+            });
+        });
+
+        // --- 3. 炫酷烟花特效逻辑 ---
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+        let w, h, particles = [];
+        let fireworks = [];
+
+        function resize() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resize);
+        resize();
+
+        function random(min, max) { return Math.random() * (max - min) + min; }
+
+        class Firework {
+            constructor(targetX, targetY) {
+                this.x = w / 2;
+                this.y = h;
+                this.targetX = targetX;
+                this.targetY = targetY;
+                this.speed = 2; // 上升速度
+                this.angle = Math.atan2(targetY - h, targetX - w / 2);
+                this.vx = Math.cos(this.angle) * this.speed * 4; // 加快发射速度
+                this.vy = Math.sin(this.angle) * this.speed * 4;
+                this.alpha = 1;
+                this.dead = false;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                // 接近目标点时爆炸
+                if (Math.abs(this.x - this.targetX) < 20 && Math.abs(this.y - this.targetY) < 20) {
+                    this.dead = true;
+                    createParticles(this.x, this.y);
+                }
+                // 飞出屏幕
+                if(this.y < 0 || this.x < 0 || this.x > w) this.dead = true;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+                ctx.fillStyle = "white";
+                ctx.fill();
+            }
+        }
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.speed = random(1, 5);
+                this.angle = random(0, Math.PI * 2);
+                this.friction = 0.95;
+                this.gravity = 0.1;
+                this.vx = Math.cos(this.angle) * this.speed;
+                this.vy = Math.sin(this.angle) * this.speed;
+                this.alpha = 1;
+                this.decay = random(0.015, 0.03);
+                this.color = color;
+            }
+            update() {
+                this.vx *= this.friction;
+                this.vy *= this.friction;
+                this.vy += this.gravity;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha -= this.decay;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function createParticles(x, y) {
+            const colors = ["#ff0043", "#14fc56", "#1e90ff", "#ffe100", "#ff00de"];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            for (let i = 0; i < 50; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        function loop() {
+            // 拖影效果
+            ctx.fillStyle = "rgba(0, 0, 0, 0.1)"; 
+            ctx.fillRect(0, 0, w, h);
+
+            // 随机发射烟花
+            if (Math.random() < 0.03) {
+                fireworks.push(new Firework(random(100, w - 100), random(50, h / 2)));
+            }
+
+            fireworks.forEach((fw, index) => {
+                fw.update();
+                fw.draw();
+                if (fw.dead) fireworks.splice(index, 1);
+            });
+
+            particles.forEach((p, index) => {
+                p.update();
+                p.draw();
+                if (p.alpha <= 0) particles.splice(index, 1);
+            });
+
+            requestAnimationFrame(loop);
+        }
+
+        // 启动动画
+        loop();
+
+        // 特殊：提交成功后触发的密集烟花
+        function triggerBigFireworks() {
+            let count = 0;
+            const interval = setInterval(() => {
+                fireworks.push(new Firework(random(100, w - 100), random(50, h / 2)));
+                count++;
+                if(count > 10) clearInterval(interval);
+            }, 200);
+        }
+    </script>
+</body>
+</html>
